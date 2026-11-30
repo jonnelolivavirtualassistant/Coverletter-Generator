@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Coverletter Generator</title>
+  <link rel="stylesheet" href="sidepanel.css">
+  <script type="module" src="build/sidepanel.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>Coverletter Generator</h1>
+      <p class="lede">Paste the job post, add your resume or experience, and get a short letter built only from what you gave it.</p>
+    </div>
+    <button type="button" class="icon-btn" id="open-settings" aria-label="Settings" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L15 3.5h-4L10.6 6a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+    </button>
+  </header>
+
+  <p class="notice" id="key-notice" hidden>
+    Add your Anthropic API key in <button type="button" class="link" id="notice-settings">Settings</button> to start writing.
+  </p>
+
+  <form id="letter-form" aria-labelledby="form-title">
+    <h2 id="form-title" class="visually-hidden">Cover letter details</h2>
+
+    <section class="panel">
+      <div class="panel-head">
+        <label for="job" class="step">1 · Job post <span class="req">required</span></label>
+        <span class="count" id="job-count" aria-live="off">0 / 12,000</span>
+      </div>
+      <textarea id="job" name="job" required rows="8" maxlength="20000"
+        aria-describedby="job-help"
+        placeholder="Paste the whole posting - role, description, requirements, and the company name if it is there…"></textarea>
+      <div class="panel-foot">
+        <button type="button" class="btn secondary" id="grab-page">Grab from this page</button>
+        <span id="job-help" class="hint">Select the posting text first to grab just that part.</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <label for="background" class="step">2 · About you</label>
+        <span class="count" id="bg-count">0 / 8,000</span>
+      </div>
+      <div class="dropzone" id="dropzone">
+        <div id="file-chip" class="file-chip" hidden>
+          <span class="file-name" id="file-name"></span>
+          <button type="button" class="chip-btn" id="clear-file">Clear</button>
+        </div>
+        <div id="file-pick">
+          <label class="btn secondary file-label" for="resume">Upload your resume</label>
+          <input type="file" id="resume" name="resume" class="visually-hidden"
+            accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown">
+          <p class="hint">PDF, .docx or .txt, up to 8 MB. Or drop it here, or type below. The file is read on your computer and never uploaded - only the text is sent.</p>
+        </div>
+        <p class="warn" id="file-error" role="alert" hidden></p>
+      </div>
+      <textarea id="background" name="background" rows="7" maxlength="20000"
+        placeholder="Your real experience, tools, and what you have actually done that this role touches. Nothing gets invented, so the thinner this is, the shorter the letter."></textarea>
+      <p class="warn inline" id="thin-warning" hidden>That is very little to work with. It will write something short and honest rather than filling the gap with things you did not say.</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><span class="step">3 · Length, tone and names</span></div>
+      <div class="panel-body">
+        <fieldset>
+          <legend>Length</legend>
+          <div class="cards cols-3" id="length-cards"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Tone of voice</legend>
+          <div class="cards cols-2" id="tone-cards"></div>
+        </fieldset>
+        <div class="field">
+          <label for="name">Your name</label>
+          <input type="text" id="name" name="name" autocomplete="name" maxlength="80" aria-describedby="names-help">
+        </div>
+        <div class="field">
+          <label for="recipient">Addressed to</label>
+          <input type="text" id="recipient" name="recipient" autocomplete="off" maxlength="80" aria-describedby="names-help">
+        </div>
+        <p class="hint" id="names-help">Both optional. Left blank, it signs off without a name and greets the company or writes "Hi there" rather than inventing a hiring manager.</p>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button type="submit" class="btn primary" id="write">Write my cover letter</button>
+      <button type="button" class="btn secondary" id="stop" hidden>Stop</button>
+    </div>
+    <p class="error" id="form-error" role="alert" hidden></p>
+  </form>
+
+  <section class="panel output" id="output" aria-labelledby="output-title" aria-busy="false">
+    <div class="panel-head">
+      <h2 id="output-title" class="step">Your cover letter</h2>
+      <span class="copy">
+        <button type="button" class="chip-btn" id="copy" hidden>Copy</button>
+        <span class="tip" role="status"></span>
+      </span>
+    </div>
+    <div class="panel-body">
+      <p class="placeholder" id="placeholder">Paste the job post to start. Your draft appears here.</p>
+      <div class="shimmer-wrap" id="shimmer" hidden aria-hidden="true">
+        <div class="shimmer" style="inline-size: 88%"></div>
+        <div class="shimmer" style="inline-size: 96%"></div>
+        <div class="shimmer" style="inline-size: 72%"></div>
+        <div class="shimmer" style="inline-size: 90%"></div>
+        <div class="shimmer" style="inline-size: 60%"></div>
+      </div>
+      <p class="letter" id="letter" hidden></p>
+      <div class="gaps" id="gaps" hidden>
+        <p class="gaps-title">They asked for this, you did not mention it</p>
+        <ul id="gap-list"></ul>
+        <p class="hint">Not part of the letter. Either you have this and left it out of your background, or it is worth addressing head on rather than hoping they miss it.</p>
+      </div>
+      <div class="panel-foot" id="output-actions" hidden>
+        <button type="button" class="btn secondary" id="download">Download .txt</button>
+      </div>
+    </div>
+  </section>
+
+  <dialog id="settings" aria-labelledby="settings-title" closedby="any">
+    <form method="dialog" id="settings-form">
+      <h2 id="settings-title">Settings</h2>
+      <div class="field">
+        <label for="api-key">Anthropic API key <span class="req">required</span></label>
+        <input type="password" id="api-key" name="apiKey" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-describedby="key-help">
+        <p class="hint" id="key-help">Stored only in this browser's extension storage and sent only to api.anthropic.com. Get one at console.anthropic.com.</p>
+      </div>
+      <div class="field">
+        <label for="model">Model</label>
+        <select id="model" name="model"></select>
+      </div>
+      <div class="field">
+        <label for="effort">Effort</label>
+        <select id="effort" name="effort"></select>
+        <p class="hint">Higher effort thinks longer before writing. Medium is plenty for most letters.</p>
+      </div>
+      <div class="dialog-actions">
+        <button type="submit" class="btn secondary" value="cancel" formnovalidate>Cancel</button>
+        <button type="submit" class="btn primary" value="save" id="save-settings">Save</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
