@@ -74,3 +74,7 @@ extension/
   build/         bundled output (committed)
   vendor/        pdf.js worker (committed)
 ```
+
+## License
+
+[MIT](LICENSE)
